@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Net Metering Calculator Pro v3.0</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+background:#eef7ef;
+padding:20px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+.header{
+background:white;
+padding:20px;
+border-radius:16px;
+box-shadow:0 4px 15px rgba(0,0,0,.08);
+margin-bottom:20px;
+}
+
+.header h1{
+color:#198754;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+margin-bottom:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:16px;
+box-shadow:0 4px 15px rgba(0,0,0,.08);
+}
+
+.card h2{
+margin-bottom:15px;
+color:#198754;
+}
+
+input{
+width:100%;
+padding:10px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+td{
+padding:8px;
+}
+
+.resultBox{
+background:white;
+padding:20px;
+border-radius:16px;
+box-shadow:0 4px 15px rgba(0,0,0,.08);
+margin-bottom:20px;
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+}
+
+.resultCard{
+flex:1;
+min-width:250px;
+padding:20px;
+border-radius:12px;
+background:#f7fff7;
+}
+
+.resultTitle{
+font-size:14px;
+color:#666;
+}
+
+.resultValue{
+font-size:32px;
+font-weight:bold;
+margin-top:10px;
+}
+
+.green{
+color:#198754;
+}
+
+.red{
+color:#d32f2f;
+}
+
+.btn{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.saveBtn{
+background:#198754;
+color:white;
+}
+
+.pdfBtn{
+background:#0d6efd;
+color:white;
+}
+
+.historyTable th,
+.historyTable td{
+border:1px solid #ddd;
+padding:10px;
+}
+
+.historyTable th{
+background:#198754;
+color:white;
+}
+
+@media(max-width:768px){
+
+.grid{
+grid-template-columns:1fr;
+}
+
+.resultBox{
+flex-direction:column;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>☀️ Net Metering Calculator Pro v3.0</h1>
+<p>Bill History • PDF Export • Analytics Ready</p>
+</div>
+
+<div class="resultBox">
+
+<div class="resultCard">
+<div class="resultTitle">
+Net Electricity Charges
+</div>
+<div id="net" class="resultValue green">
+0 Rs
+</div>
+</div>
+
+<div class="resultCard">
+<div class="resultTitle">
+Final Bill
+<div class="card">
+
+<h2>📅 Bill Record</h2>
+</div>
+
+<div id="final" class="resultValue red">
+0 Rs
+</div>
+
+</div>
+
+</div>
+<div class="card">
+<h2>📅 Bill Record</h2>
+<table>
+<tr>
+<td>Month / Year</td>
+<td><input id="billMonth" placeholder="Jun-2026"></td>
+</tr>
+</table>
+
+<br>
+
+<button class="btn saveBtn" onclick="saveBill()">
+💾 Save Bill
+</button>
+
+</div>
+
+<br>
+
+<div class="card">
+
+<h2>📚 Bill History</h2>
+
+<table class="historyTable" id="historyTable">
+
+<tr>
+<th>Month</th>
+<th>Net Charges</th>
+<th>Final Bill</th>
+<th>Action</th>
+</tr>
+
+</table>
+
+</div>
+
+<br>
+
+<div class="grid">
+
+<div class="card">
+
+<h2>Readings</h2>
+
+<table>
+
+<tr>
+<td>IMP-OP Previous</td>
+<td><input id="iop1"></td>
+</tr>
+
+<tr>
+<td>IMP-OP Present</td>
+<td><input id="iop2"></td>
+</tr>
+
+<tr>
+<td>IMP-PK Previous</td>
+<td><input id="ipk1"></td>
+</tr>
+
+<tr>
+<td>IMP-PK Present</td>
+<td><input id="ipk2"></td>
+</tr>
+
+<tr>
+<td>EXP-OP Previous</td>
+<td><input id="eop1"></td>
+</tr>
+
+<tr>
+<td>EXP-OP Present</td>
+<td><input id="eop2"></td>
+</tr>
+
+<tr>
+<td>EXP-PK Previous</td>
+<td><input id="epk1"></td>
+</tr>
+
+<tr>
+<td>EXP-PK Present</td>
+<td><input id="epk2"></td>
+</tr>
+
+</table>
+
+</div>
+
+<div class="card">
+
+<h2>Rates & Charges</h2>
+
+<table>
+
+<tr>
+<td>Previous OP</td>
+<td><input id="prevOP"></td>
+</tr>
+
+<tr>
+<td>Previous PK</td>
+<td><input id="prevPK"></td>
+</tr>
+
+<tr>
+<td>Peak Rate</td>
+<td><input id="peak" value="46.85"></td>
+</tr>
+
+<tr>
+<td>Export Rate</td>
+<td><input id="export" value="25.32"></td>
+</tr>
+
+<tr>
+<td>Fixed Charges</td>
+<td><input id="fixed"></td>
+</tr>
+
+<tr>
+<td>Arrears</td>
+<td><input id="arrears"></td>
+</tr>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="card">
+<h2>Calculation Details</h2>
+<div id="details"></div>
+</div>
+</div>
+<div id="final" class="resultValue red">
+0 Rs
+</div>
+</div>
+
+</div>
+```

@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Net Metering Compact UI</title>
+<style>
+body{font-family:Segoe UI,Arial;background:#eef7ef;padding:20px}
+.box{max-width:1000px;margin:auto;background:white;padding:20px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.1)}
+h1{color:#198754}
+table{width:100%;border-collapse:collapse}
+td{padding:8px}
+input{width:95%;padding:10px;border:1px solid #ccc;border-radius:8px}
+.card{display:inline-block;width:45%;margin:10px;padding:15px;border-radius:12px;background:#f8fff8}
+.green{color:#198754;font-size:28px;font-weight:bold}
+.red{color:#d32f2f;font-size:28px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>☀️ Net Metering Calculator</h1>
+<h2>Bill Record</h2>
+
+<table>
+<tr>
+<td>Month / Year</td>
+<td><input id="billMonth" placeholder="Jun-2026"></td>
+</tr>
+</table>
+
+<button onclick="saveBill()"
+style="background:#198754;color:white;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;margin:10px 0;">
+💾 Save Bill
+</button>
+
+<h2>📚 Bill History</h2>
+
+<table border="1" width="100%" id="historyTable">
+<tr>
+<th>Month</th>
+<th>Net Charges</th>
+<th>Final Bill</th>
+</tr>
+</table>
+<h2>Readings</h2>
+<table>
+<tr><td>IMP-OP Previous</td><td><input id="iop1"></td><td>Present</td><td><input id="iop2"></td></tr>
+<tr><td>IMP-PK Previous</td><td><input id="ipk1"></td><td>Present</td><td><input id="ipk2"></td></tr>
+<tr><td>EXP-OP Previous</td><td><input id="eop1"></td><td>Present</td><td><input id="eop2"></td></tr>
+<tr><td>EXP-PK Previous</td><td><input id="epk1"></td><td>Present</td><td><input id="epk2"></td></tr>
+</table>
+
+<h2>Previous Balances</h2>
+<table>
+<tr><td>Previous OP</td><td><input id="prevOP"></td></tr>
+<tr><td>Previous PK</td><td><input id="prevPK"></td></tr>
+</table>
+
+<h2>Rates & Charges</h2>
+<table>
+<tr><td>Peak Rate</td><td><input id="peak" value="46.85"></td></tr>
+<tr><td>Export Rate</td><td><input id="export" value="25.32"></td></tr>
+<tr><td>Fixed Charges</td><td><input id="fixed"></td></tr>
+<tr><td>Arrears</td><td><input id="arrears"></td></tr>
+</table>
+
+<div class="card">
+<div>Net Electricity Charges</div>
+<div id="net" class="green">0</div>
+</div>
+
+<div class="card">
+<div>Final Bill</div>
+<div id="final" class="red">0</div>
+</div>
+
+<div id="details"></div>
+</div>
+
+<script>
+function v(id){return parseFloat(document.getElementById(id).value)||0;}
+function calc(){
+let impop=v('iop2')-v('iop1');
+let imppk=v('ipk2')-v('ipk1');
+let expop=v('eop2')-v('eop1');
+let exppk=v('epk2')-v('epk1');
+
+let netop=impop-expop;
+let netpk=imppk-exppk;
+
+let totalop=v('prevOP')+netop;
+let totalpk=v('prevPK')+netpk;
+
+let opcredit=Math.abs(totalop)*v('export');
+let pkcharge=totalpk*v('peak');
+
+let net=-(opcredit-pkcharge-v('fixed'));
+let final=net+v('arrears');
+
+document.getElementById('net').innerText=net.toFixed(2)+" Rs";
+document.getElementById('final').innerText=final.toFixed(2)+" Rs";
+document.getElementById('details').innerHTML=
+"NET-OP: "+netop+
+" | NET-PK: "+netpk+
+"<br>Total OP: "+totalop+
+" | Total PK: "+totalpk;
+}
+function saveBill(){
+
+let month=document.getElementById('billMonth').value;
+let net=document.getElementById('net').innerText;
+let final=document.getElementById('final').innerText;
+
+if(!month){
+alert("Enter Month");
+return;
+}
+
+let bills=JSON.parse(localStorage.getItem('bills') || '[]');
+
+bills.push({
+month:month,
+net:net,
+final:final
+});
+
+localStorage.setItem('bills', JSON.stringify(bills));
+
+loadHistory();
+
+}function deleteBill(index){
+
+let bills=JSON.parse(localStorage.getItem('bills') || '[]');
+
+if(confirm("Delete this bill?")){
+
+bills.splice(index,1);
+
+localStorage.setItem(
+'bills',
+JSON.stringify(bills)
+);
+
+loadHistory();
+
+}
+
+}
+
+function loadHistory(){
+
+let bills=JSON.parse(localStorage.getItem('bills') || '[]');
+
+let table=document.getElementById('historyTable');
+
+table.innerHTML=`
+<tr>
+<th>Month</th>
+<th>Net Charges</th>
+<th>Final Bill</th>
+<th>Action</th>
+</tr>
+`;
+
+bills.forEach((b,index)=>{
+
+table.innerHTML += `
+<tr>
+<td>${b.month}</td>
+<td>${b.net}</td>
+<td>${b.final}</td>
+<td>
+<button onclick="deleteBill(${index})">
+🗑 Delete
+</button>
+</td>
+</tr>
+`;
+
+});
+
+}
+loadHistory();
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+</script>
+</body>
+</html>
